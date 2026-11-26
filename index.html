@@ -207,7 +207,7 @@ async function pull(force){if(!ME)return;const j=await api("list",{});if(j.err==
 const sig=JSON.stringify([j.bookings,j.blocks,j.busy]),ae=document.activeElement;
 if(!force&&(sig===SIG||(ae&&ae.closest&&ae.closest("#staff form,#bf,#af")&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName))))return;
 apply(j);rAll()}
-async function boot(){if(TOK){const j=await api("list",{});if(j.err&&j.err!=="net"){TOK="";save()}else if(!j.err){ME=j.me.id;apply(j)}}gate()}
+async function boot(){if(TOK){const j=await api("list",{});if(j.err&&j.err!=="net"){TOK="";save()}else if(!j.err){ME=j.me.id;apply(j)}}BOOTED=true;gate()}
 function startSes(j){TOK=j.tok;ME=j.me.id;US[ME]=j.me;save();AM="in";gate();pull(true)}
 const save=()=>{try{localStorage.setItem("au_t",JSON.stringify(TOK))}catch(e){}};
 const hash=async p=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode("aura:"+p)))].map(b=>b.toString(16).padStart(2,"0")).join("");
@@ -224,9 +224,9 @@ function wa(b){const s=S[b.i]||{n:""},dt=String(b.d).split("-").reverse().join("
 return "https://wa.me/34746071818?text="+encodeURIComponent(`MARCAÇÃO: O(A) Cliente ${b.n} quer uma cita para ${dt} às ${hm(b.m)}.\nServiço: ${s.n} (${PN[b.p]})\nTelemóvel: ${b.tel}\nVocê quer aprovar a cita? ${SITE}`)}
 
 /* --- Entrar / crear cuenta --- */
-document.body.insertAdjacentHTML("beforeend",`<div id="auth" style="position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;display:none"><div style="max-width:420px;margin:0 auto;padding:48px 20px"><h1 style="font-size:84px;font-weight:300;text-align:center">Aura</h1><div style="text-align:center;font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--gold)">by Paschoal Beauty</div><div class="tabs" id="atabs"></div><form id="af"></form></div></div>`);
+document.body.insertAdjacentHTML("beforeend",`<div id="auth" style="position:fixed;inset:0;z-index:30;background:var(--bg);overflow:auto;display:none"><div style="max-width:420px;margin:0 auto;padding:24px 20px 48px"><button type="button" id="ax" style="background:none;border:0;color:var(--gold);font:inherit;font-size:15px;cursor:pointer;padding:8px 0 20px"></button><h1 style="font-size:84px;font-weight:300;text-align:center">Aura</h1><div style="text-align:center;font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--gold)">by Paschoal Beauty</div><div class="tabs" id="atabs"></div><form id="af"></form></div></div>`);
 $("atabs").onclick=e=>{const b=e.target.closest("button");if(b){AM=b.dataset.m;rAuth()}};
-function rAuth(){if(AM==="fg"||AM==="fg2")return rFg();const up=AM==="up";
+function rAuth(){$("ax").textContent=u("← Volver","← Voltar","← Back");if(AM==="fg"||AM==="fg2")return rFg();const up=AM==="up";
 $("atabs").innerHTML=`<button data-m="in" aria-pressed="${!up}">${u("Entrar","Entrar","Log in")}</button><button data-m="up" aria-pressed="${up}">${u("Crear cuenta","Criar conta","Create account")}</button>`;
 const sp='style="justify-self:start;background:none;border:0;color:var(--gold);cursor:pointer;font:inherit;font-size:14px;padding:0;text-decoration:underline"';
 $("af").innerHTML=(up?`<label>${u("Nombre","Nome","Name")}<input type="text" id="an" required autocomplete="name"></label><label>${u("Teléfono / WhatsApp","Telemóvel / WhatsApp","Mobile / WhatsApp")}<input type="tel" id="at" required autocomplete="tel"></label>`:`<label>${u("Email o teléfono","E-mail ou telemóvel","Email or mobile")}<input type="text" id="ae" required autocomplete="username"></label>`)+`<label>${u("Contraseña (mín. 8 caracteres)","Senha (mín. 8 caracteres)","Password (min. 8 characters)")}<input type="password" id="ap" required minlength="8" autocomplete="${up?"new-password":"current-password"}"><button type="button" id="sp2" ${sp}>${u("Ver contraseña","Ver senha","Show password")}</button></label>`+(up?`<label>${u("Email (opcional)","E-mail (opcional)","Email (optional)")}<input type="email" id="ae2" autocomplete="email"></label>`:`<button type="button" id="fgb" ${sp}>${u("¿Olvidaste tu contraseña?","Esqueci a senha","Forgot password?")}</button>`)+`<button class="btn">${up?u("Crear cuenta","Criar conta","Create account"):u("Entrar","Entrar","Log in")}</button><div class="msg" id="aerr"></div>`;
@@ -235,11 +235,21 @@ $("sp2").onclick=()=>{const i=$("ap"),h=i.type==="password";i.type=h?"text":"pas
 $("af").onsubmit=async e=>{e.preventDefault();if(AM==="fg"||AM==="fg2")return fgSubmit(e);const er=$("aerr");er.textContent="…";
 const j=AM==="up"?await api("register",{email:$("ae2").value.trim(),pw:$("ap").value,name:$("an").value.trim(),tel:$("at").value.trim(),lang:L}):await api("login",{ident:$("ae").value.trim(),pw:$("ap").value});
 if(j.err){er.textContent=AERR(j.err);return}startSes(j)};
-document.querySelector("nav").insertAdjacentHTML("beforeend",'<span class="lang"><button id="lo"></button></span>');
-$("lo").onclick=()=>{api("logout",{});TOK="";ME=null;BK=[];BL=[];BUSY=[];save();gate()};
+document.querySelector("nav").insertAdjacentHTML("beforeend",'<span class="lang"><button id="lo" type="button"></button></span>');
+document.head.insertAdjacentHTML("beforeend","<style>#lo{border:1px solid var(--gold);color:var(--gold);padding:5px 14px;border-radius:2px;margin-left:6px}#needlogin:empty{display:none}#needlogin .sum{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--ink)}#needlogin .btn{padding:8px 18px;font-size:14px}</style>");
+let BOOTED=!TOK;
+function rLo(){$("lo").textContent=ME?u("Salir","Sair","Log out"):u("Entrar","Entrar","Log in")}
+function openAuth(m){AM=m||"in";rAuth();$("auth").style.display="block";$("auth").scrollTop=0}
+$("ax").onclick=()=>{$("auth").style.display="none"};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("auth").style.display="none"});
+const NEEDMSG=()=>u("Para solicitar una cita, inicia sesión.","Para solicitar marcação, faça login.","To request a booking, please log in.");
+$("bf").insertAdjacentHTML("afterbegin",'<div id="needlogin"></div>');
+$("needlogin").onclick=e=>{if(e.target.closest("button"))openAuth("in")};
+function rNeed(){$("needlogin").innerHTML=(ME||!BOOTED)?"":`<div class="sum"><b style="font-weight:500">${NEEDMSG()}</b><button type="button" class="btn">${u("Entrar","Entrar","Log in")}</button></div>`}
+$("lo").onclick=()=>{if(!ME){openAuth("in");return}api("logout",{});TOK="";ME=null;BK=[];BL=[];BUSY=[];save();gate()};
 $("sum").insertAdjacentHTML("beforebegin",'<div id="bp"></div>');
 function rBp(){const a=ME&&US[ME];$("bp").innerHTML=a?`<div class="sum">${u("Reservas como","Reserva como","Booking as")}: <b>${a.name}</b> · ${a.tel}${a.email?" · "+String(a.email).replace(/[<>&"]/g,""):""}</div>`:""}
-function gate(){if(ME&&!US[ME])ME=null;$("auth").style.display=ME?"none":"block";
+function gate(){if(ME&&!US[ME])ME=null;if(ME)$("auth").style.display="none";rLo();
 if(ME){const a=US[ME];$("name").value=a.name||"";$("tel").value=a.tel||"";rBp(a.pref)}rAll()}
 
 /* --- Aviso por email ao pedir cita --- */
@@ -259,6 +269,7 @@ const j=await api("reset",{ident:FG.email,code:$("fc").value.trim(),pw:k==="pw"?
 if(j.err){er.textContent=AERR(j.err);return}FG={};startSes(j)}
 /* --- Reserva da clienta --- */
 $("bf").onsubmit=async e=>{e.preventDefault();
+if(!ME){$("msg").textContent=NEEDMSG();$("needlogin").scrollIntoView({block:"center",behavior:"smooth"});return}
 if(slot===null){$("msg").textContent=t("need");return}
 if($("photo").files.length&&!$("cons").checked){$("msg").textContent=t("needc");return}
 const s=S[+$("svc").value],d=$("date").value;
@@ -347,8 +358,8 @@ div.onclick=e=>{const n=e.target.closest("[data-nav]"),c=e.target.closest("[data
 if(n){let m=CAL.m+ +n.dataset.nav,y=CAL.y;if(m<0){m=11;y--}if(m>11){m=0;y++}CAL.y=y;CAL.m=m;rCal();return}
 if(c){CAL.sel=c.dataset.cal;rCal()}};
 el.appendChild(div)}
-function rAll(){slots();list();rStaff();rAppr();rCal()}
-function r2(){rLoc();rAuth();$("lo").textContent=u("Salir","Sair","Log out");rBp();rAll()}
+function rAll(){slots();list();rStaff();rAppr();rCal();rNeed()}
+function r2(){rLoc();rAuth();rLo();rBp();rAll()}
 const r0=render;render=function(){r0();r2()};
 
 /* ===== Assistente com IA (Claude via capacidade "sample"; sem ela usa respostas por regras) ===== */
